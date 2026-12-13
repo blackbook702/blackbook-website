@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The BlackBook – Locate Businesses, Products and Services</title>
 <meta name="description" content="The BlackBook is a small business directory focused on Black-owned businesses, with The Black Market online store.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14110e">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BlackBook">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
@@ -1343,6 +1351,7 @@ function trackOrder(lines,sub,how){const key=lines.join("|");if(loggedOrders.has
 const PAGE_NAMES={home:"Home",directory:"Directory","black-market":"The Black Market","things-to-do":"Things to Do",rewards:"Rewards","list-your-business":"List Your Business",contact:"Contact",about:"About",checkout:"Checkout"};
 
 renderHome();renderTTD();renderCart();route();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
 </body>

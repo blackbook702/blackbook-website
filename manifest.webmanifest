@@ -1,0 +1,24 @@
+{
+  "name": "The BlackBook – Black Business Directory",
+  "short_name": "BlackBook",
+  "description": "Find Black-owned businesses, products and services in Las Vegas, shop The Black Market and save with the Blackbook Rewards Card.",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14110e",
+  "theme_color": "#14110e",
+  "categories": ["business", "shopping", "lifestyle"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Directory", "url": "./#directory", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "The Black Market", "url": "./#black-market", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Rewards", "url": "./#rewards", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
