@@ -255,7 +255,7 @@ footer.site button,footer.site a{background:none;border:0;color:#bfae92;padding:
 footer.site button:hover,footer.site a:hover{color:var(--gold)}
 .fbottom{border-top:1px solid #2e261e;margin-top:40px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
 
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:80;font-size:14.5px;border-left:4px solid var(--gold)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:80;font-size:14.5px;border-left:4px solid var(--gold);pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
 @media (max-width:1140px){
@@ -605,6 +605,17 @@ footer.site button:hover,footer.site a:hover{color:var(--gold)}
   </section>
 </div>
 
+<!-- ============ CHECKOUT ============ -->
+<div class="view" id="v-checkout">
+  <section class="block" style="padding-top:48px">
+    <div class="wrap" style="max-width:780px">
+      <div class="eyebrow" style="color:var(--gold-2)">The Black Market</div>
+      <h1 style="font-size:clamp(32px,4vw,46px)">Checkout</h1>
+      <p style="color:var(--muted)">Review your cart, then send us your order. We'll confirm availability and payment with you. Pick up at Green Valley Pharmacy (2245 N. Green Valley Pkwy, Henderson), or delivery within a 15-mile radius on purchases of $100 or more.</p>
+      <div class="panel" id="coCart"></div>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer class="site">
@@ -1120,7 +1131,7 @@ function renderTTD(){
     <span class="deco">${svg(t.i,1.2)}</span><span class="n">${t.c} listings</span><h3>${esc(t.n)}</h3><p>${esc(t.d)} Enter here →</p></button>`).join("");
 }
 
-function renderCart(){
+function renderCart(){if(location.hash==="#checkout")setTimeout(renderCheckout,0);
   const ids=Object.keys(S.cart).filter(id=>PRODUCTS.find(p=>p.id===id));
   let sub=0,count=0;
   $("#cartItems").innerHTML=ids.length?ids.map(id=>{const p=PRODUCTS.find(x=>x.id===id),q=S.cart[id];sub+=p.p*q;count+=q;
@@ -1175,6 +1186,18 @@ function probeTV(){
   setTimeout(()=>{document.removeEventListener("securitypolicyviolation",onCsp);f.remove();if(tvBlocked===null)tvBlocked=false},1500);
 }
 
+function renderCheckout(){
+  const box=$("#coCart");if(!box)return;
+  const ids=Object.keys(S.cart).filter(id=>PRODUCTS.some(x=>x.id===id));let sub=0;
+  if(!ids.length){box.innerHTML=`<h2 style="font-size:22px">Your cart is empty</h2><p style="color:var(--muted)">Add products from The Black Market to check out.</p><a class="btn btn-gold" href="#black-market">Shop The Black Market</a>`;return}
+  const rows=ids.map(id=>{const p=PRODUCTS.find(x=>x.id===id);const t=p.p*S.cart[id];sub+=t;return `<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.n)}</b><div style="color:var(--muted);font-size:14px">Qty ${S.cart[id]} × ${money(p.p)}</div></div><b>${money(t)}</b></div>`});
+  const lines=ids.map(id=>{const p=PRODUCTS.find(x=>x.id===id);return `${S.cart[id]} × ${p.n} — ${money(p.p*S.cart[id])}`});
+  const body=`Hello, I'd like to order from The Black Market:\n\n${lines.join("\n")}\n\nSubtotal: ${money(sub)}\n\nName:\nPhone:\nPickup at Green Valley Pharmacy or delivery address:`;
+  const mail=`mailto:${EMAIL}?subject=${encodeURIComponent("Black Market order")}&body=${encodeURIComponent(body)}`;
+  box.innerHTML=`<h2 style="font-size:22px">Your cart</h2>${rows.join("")}<div style="display:flex;justify-content:space-between;font-size:19px;font-weight:700;padding:14px 0">Subtotal<span>${money(sub)}</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" href="${mail}">Email my order</a><a class="btn btn-dark" href="sms:7024151303?&body=${encodeURIComponent(body)}">Text my order</a><button class="btn btn-ghost" id="coCopy">Copy order details</button><button class="btn btn-ghost" id="coEdit">Edit cart</button></div><p style="font-size:14.5px;color:var(--muted);margin:14px 0 0">Or call <b>${PHONE}</b> · email <b>${EMAIL}</b></p><div class="notice" id="coNote"></div>`;
+  $("#coCopy").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("#coNote").textContent="Order details copied — paste them into an email or text to "+PHONE+".";}catch(e){$("#coNote").textContent="Couldn't copy automatically. Please email "+EMAIL+" or call "+PHONE+".";}$("#coNote").classList.add("show")};
+  $("#coEdit").onclick=openCart;
+}
 function checkoutModal(){
   const ids=Object.keys(S.cart);let sub=0;
   const lines=ids.map(id=>{const p=PRODUCTS.find(x=>x.id===id);sub+=p.p*S.cart[id];return `${S.cart[id]} × ${p.n} — ${money(p.p*S.cart[id])}`});
@@ -1203,7 +1226,7 @@ function handleForm(form,notice,build){
 }
 
 /* ---------- routing ---------- */
-const VIEWS=["home","directory","black-market","things-to-do","rewards","list-your-business","contact","about"];
+const VIEWS=["home","directory","black-market","things-to-do","rewards","list-your-business","contact","about","checkout"];
 const COUPONS=[
  {biz:"Kutz and Kurlz Barbershop and Beauty Salon",t:"Pedicure Special",was:"$50",price:"$25",d:"50% off a pedicure for Blackbook Rewards Card members at Kutz & Kurlz, 7760 W. Sahara Ave. Regularly $50, now $25 — save $25. Show your Blackbook Rewards Card. To schedule an appointment, text:",contacts:[{n:"Ms. Iris",ph:"702-824-8775"}]},
  {biz:"Ultimate Tax Services",t:"New Client Tax Special",price:"$25 OFF",d:"Free 2nd look on your taxes, free tax analysis, and $25 off tax services — open to all new clients, no card needed. To get started, text:",contacts:[{n:"Ultimate Tax Services",ph:"702-415-1303"}]},
@@ -1228,6 +1251,8 @@ function route(){
   if(h==="directory")renderDirectory();
   if(h==="black-market")renderMarket();
   if(h==="rewards")renderCoupons();
+  if(h==="checkout")renderCheckout();
+  document.title=h==="checkout"?"Checkout – The Black Market | The BlackBook":"The BlackBook – Locate Businesses, Products and Services";
   window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
   if(h==="directory"&&S.toResults){S.toResults=false;requestAnimationFrame(toResults)}
 }
@@ -1273,7 +1298,7 @@ $("#mSort").addEventListener("change",renderMarket);
 $("#cartBtn").onclick=openCart;$("#closeCart").onclick=closeCart;
 $("#scrim").onclick=()=>{closeCart();closeModal()};
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
-$("#checkoutBtn").onclick=()=>{closeCart();checkoutModal()};
+$("#checkoutBtn").onclick=()=>{closeCart();go("checkout")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();closeModal()}});
 $("#menuBtn").onclick=()=>{const o=$("#nav").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o)};
 window.addEventListener("hashchange",route);
@@ -1286,7 +1311,7 @@ handleForm($("#contactForm"),$("#contactNotice"),d=>({subject:d.subject||"Messag
 
 $("#yr").textContent=new Date().getFullYear();
 const slugOf=n=>n.normalize("NFKD").replace(/[^\x00-\x7f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-try{const qs=new URLSearchParams(location.search);const pr=qs.get("products");if(pr){let added=0;pr.split(",").forEach(x=>{const [id,n]=x.split(":");const p=PRODUCTS.find(p=>slugOf(p.n)===id||p.id===id);if(!p||p.p==null||p.stock===0)return;let q=Math.max(1,parseInt(n,10)||1);if(p.stock!=null)q=Math.min(q,p.stock);S.cart[p.id]=q;added++});save();history.replaceState(null,"",location.pathname+"#black-market");if(added)setTimeout(()=>{openCart();toast("Your Facebook cart is ready to check out")},400)}}catch(e){}
+try{const qs=new URLSearchParams(location.search);const pr=qs.get("products");if(pr){let added=0;S.cart={};pr.split(",").forEach(x=>{const [id,n]=x.split(":");const p=PRODUCTS.find(p=>slugOf(p.n)===id||p.id===id);if(!p||p.p==null||p.stock===0)return;let q=Math.max(1,parseInt(n,10)||1);if(p.stock!=null)q=Math.min(q,p.stock);S.cart[p.id]=q;added++});save();history.replaceState(null,"",location.pathname+location.search+"#checkout")}}catch(e){}
 renderHome();renderTTD();renderCart();route();
 })();
 </script>
