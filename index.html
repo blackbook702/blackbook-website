@@ -1311,7 +1311,7 @@ handleForm($("#contactForm"),$("#contactNotice"),d=>({subject:d.subject||"Messag
 
 $("#yr").textContent=new Date().getFullYear();
 const slugOf=n=>n.normalize("NFKD").replace(/[^\x00-\x7f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-try{const qs=new URLSearchParams(location.search);const pr=qs.get("products");if(pr){let added=0;S.cart={};pr.split(",").forEach(x=>{const [id,n]=x.split(":");const p=PRODUCTS.find(p=>slugOf(p.n)===id||p.id===id);if(!p||p.p==null||p.stock===0)return;let q=Math.max(1,parseInt(n,10)||1);if(p.stock!=null)q=Math.min(q,p.stock);S.cart[p.id]=q;added++});save();history.replaceState(null,"",location.pathname+location.search+"#checkout")}}catch(e){}
+try{const qs=new URLSearchParams(location.search);const pr=qs.get("products");if(pr){let added=0;S.cart={};pr.split(",").forEach(x=>{const [id,n]=x.split(":");const p=PRODUCTS.find(p=>slugOf(p.n)===id||p.id===id);if(!p||p.p==null||p.stock===0)return;let q=Math.max(1,parseInt(n,10)||1);S.cart[p.id]=q;added++});save();history.replaceState(null,"",location.pathname+location.search+"#checkout")}}catch(e){}
 renderHome();renderTTD();renderCart();route();
 })();
 </script>
