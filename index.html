@@ -1159,7 +1159,7 @@ function openCart(){$("#drawer").classList.add("on");$("#scrim").classList.add("
 function closeCart(){$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");$("#drawer").setAttribute("aria-hidden","true")}
 function stockLeft(id){const p=PRODUCTS.find(x=>x.id===id);return p&&p.stock!=null?p.stock-(S.cart[id]||0):Infinity}
 function addToCart(id){if(stockLeft(id)<=0){toast("Sorry, no more in stock");return}S.cart[id]=(S.cart[id]||0)+1;save();renderCart();refreshProducts();toast("Product has been added to your cart")}
-function refreshProducts(){renderMarket();$("#homeProducts").innerHTML=PRODUCTS.filter(p=>p.home).map(productCard).join("")}
+function refreshProducts(){renderMarket();$("#homeProducts").innerHTML=storeCard()+PRODUCTS.filter(p=>p.home).map(productCard).join("")}
 
 /* ---------- modal ---------- */
 function openModal(html){$("#modalBox").innerHTML=`<button class="x" data-mclose aria-label="Close">×</button>`+html;$("#modal").classList.add("on");$("#scrim").classList.add("on")}
@@ -1167,6 +1167,7 @@ function closeModal(){$$("#modal video").forEach(v=>v.pause());const tb=document
 
 function listingModal(id,contact){
   const l=LISTINGS.find(x=>x.id===id);if(!l)return;
+  track("view",{type:"Listing",page:contact?"Contact button":"Read more",category:l.cat,listing:l.n});
   const mail=`mailto:${EMAIL}?subject=${encodeURIComponent("BlackBook inquiry: "+l.n)}`;
   openModal(`${l.embed?`<div class="tvbox" data-embed="${l.embed}" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 30% 30%,#3b2c1c,#0d0b09 70%);margin-bottom:18px;display:grid;place-items:center"><button class="tvplay" aria-label="Play ${esc(l.n)}" style="border:0;background:var(--gold);color:var(--ink);border-radius:999px;padding:16px 26px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.4)">▶ Play ${esc(l.n.split(" ")[0])}</button><span style="position:absolute;left:16px;bottom:12px;color:#d8c7a8;font-size:12px;letter-spacing:.12em;text-transform:uppercase">Live · Internet TV</span></div>`:l.video?`<video src="${l.video}"${l.poster?` poster="${l.poster}"`:""}${l.autoplay?" autoplay":""} controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin-bottom:18px;display:block"></video>`:l.photo?`<img src="${l.photo}" alt="${esc(l.n)}" style="width:100%;border-radius:12px;margin-bottom:18px;display:block${l.logo?";max-height:340px;object-fit:contain;background:#fff":""}">`:`<div class="mbanner" style="background:${l.g}"></div>`}<h2 style="font-size:28px">${esc(l.n)}</h2>
   <div class="cat-label" style="color:var(--gold-2);font-weight:700">${esc(l.cat)}</div>
@@ -1205,9 +1206,10 @@ function renderCheckout(){
   const lines=ids.map(id=>{const p=PRODUCTS.find(x=>x.id===id);return `${S.cart[id]} × ${p.n} — ${money(p.p*S.cart[id])}`});
   const body=`Hello, I'd like to order from The Black Market:\n\n${lines.join("\n")}\n\nSubtotal: ${money(sub)}\n\nName:\nPhone:\nPickup location (Green Valley Pharmacy – Henderson, or Kutz and Kurlz – Summerlin) or delivery address:`;
   const mail=`mailto:${EMAIL}?subject=${encodeURIComponent("Black Market order")}&body=${encodeURIComponent(body)}`;
-  box.innerHTML=`<h2 style="font-size:22px">Your cart</h2>${rows.join("")}<div style="display:flex;justify-content:space-between;font-size:19px;font-weight:700;padding:14px 0">Subtotal<span>${money(sub)}</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" href="${mail}">Email my order</a><a class="btn btn-dark" href="sms:7024151303?&body=${encodeURIComponent(body)}">Text my order</a><button class="btn btn-ghost" id="coCopy">Copy order details</button><button class="btn btn-ghost" id="coEdit">Edit cart</button></div><p style="font-size:14.5px;color:var(--muted);margin:14px 0 0">Or call <b>${PHONE}</b> · email <b>${EMAIL}</b></p><div class="notice" id="coNote"></div>`;
-  $("#coCopy").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("#coNote").textContent="Order details copied — paste them into an email or text to "+PHONE+".";}catch(e){$("#coNote").textContent="Couldn't copy automatically. Please email "+EMAIL+" or call "+PHONE+".";}$("#coNote").classList.add("show")};
+  box.innerHTML=`<h2 style="font-size:22px">Your cart</h2>${rows.join("")}<div style="display:flex;justify-content:space-between;font-size:19px;font-weight:700;padding:14px 0">Subtotal<span>${money(sub)}</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" id="coMail" href="${mail}">Email my order</a><a class="btn btn-dark" id="coSms" href="sms:7024151303?&body=${encodeURIComponent(body)}">Text my order</a><button class="btn btn-ghost" id="coCopy">Copy order details</button><button class="btn btn-ghost" id="coEdit">Edit cart</button></div><p style="font-size:14.5px;color:var(--muted);margin:14px 0 0">Or call <b>${PHONE}</b> · email <b>${EMAIL}</b></p><div class="notice" id="coNote"></div>`;
+  $("#coCopy").onclick=async()=>{trackOrder(lines,sub,"copy");try{await navigator.clipboard.writeText(body);$("#coNote").textContent="Order details copied — paste them into an email or text to "+PHONE+".";}catch(e){$("#coNote").textContent="Couldn't copy automatically. Please email "+EMAIL+" or call "+PHONE+".";}$("#coNote").classList.add("show")};
   $("#coEdit").onclick=openCart;
+  $("#coMail").addEventListener("click",()=>trackOrder(lines,sub,"email"));$("#coSms").addEventListener("click",()=>trackOrder(lines,sub,"text"));
 }
 function checkoutModal(){
   const ids=Object.keys(S.cart);let sub=0;
@@ -1218,18 +1220,19 @@ function checkoutModal(){
   <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14.5px">${lines.map(esc).join("<br>")}<hr style="border:0;border-top:1px solid var(--line)"><b>Subtotal: ${money(sub)}</b></div>
   <p style="font-size:15px">Send your order to The Black Market and we'll confirm availability, shipping and payment with you.</p>
   <p style="font-size:15px">Call <b>${PHONE}</b> or email <b>${EMAIL}</b>.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" href="${mail}">Email my order</a><button class="btn btn-dark" id="copyOrder">Copy order details</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" id="cmMail" href="${mail}">Email my order</a><button class="btn btn-dark" id="copyOrder">Copy order details</button></div>
   <div class="notice" id="copyNote"></div>`);
-  $("#copyOrder").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("#copyNote").textContent="Order details copied — paste them into an email or text to "+PHONE+".";}catch(e){$("#copyNote").textContent="Couldn't copy automatically. Please email "+EMAIL+" or call "+PHONE+".";}$("#copyNote").classList.add("show")};
+  $("#cmMail").addEventListener("click",()=>trackOrder(lines,sub,"email"));
+  $("#copyOrder").onclick=async()=>{trackOrder(lines,sub,"copy");try{await navigator.clipboard.writeText(body);$("#copyNote").textContent="Order details copied — paste them into an email or text to "+PHONE+".";}catch(e){$("#copyNote").textContent="Couldn't copy automatically. Please email "+EMAIL+" or call "+PHONE+".";}$("#copyNote").classList.add("show")};
 }
 
 /* ---------- forms ---------- */
-function handleForm(form,notice,build){
+function handleForm(form,notice,build,onSend){
   form.addEventListener("submit",e=>{
     e.preventDefault();
     const bad=[...form.querySelectorAll("[required]")].find(f=>!f.value.trim()||(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value)));
     if(bad){bad.focus();bad.style.borderColor="var(--red)";setTimeout(()=>bad.style.borderColor="",1600);return}
-    const d=Object.fromEntries(new FormData(form));const {subject,body}=build(d);
+    const d=Object.fromEntries(new FormData(form));const {subject,body}=build(d);if(onSend)onSend(d);
     const mail=`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     notice.innerHTML=`Your message is ready. <a href="${mail}">Open it in your email app</a> to send it to <b>${EMAIL}</b>, or call <b>${PHONE}</b>.`;
     notice.classList.add("show");
@@ -1256,6 +1259,7 @@ function route(){
   let h=(location.hash||"#home").slice(1);
   if(h==="main")return;
   if(!VIEWS.includes(h))h="home";
+  track("view",{type:"Page",page:PAGE_NAMES[h]||h});
   $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+h));
   $$("nav.main a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+h));
   $("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");
@@ -1292,16 +1296,16 @@ document.addEventListener("click",e=>{
   if(t.dataset.dec){const id=t.dataset.dec;S.cart[id]--;if(S.cart[id]<=0)delete S.cart[id];save();renderCart();refreshProducts();return}
   if(t.dataset.view){listingModal(t.dataset.view,false);return}
   if(t.dataset.contact){listingModal(t.dataset.contact,true);return}
-  if(t.dataset.catPick!==undefined){S.dirCat=t.dataset.catPick;S.dirQ="";$("#dirQ").value="";renderDirectory();toResults();return}
+  if(t.dataset.catPick!==undefined){S.dirCat=t.dataset.catPick;trackCat(S.dirCat);S.dirQ="";$("#dirQ").value="";renderDirectory();toResults();return}
   if(t.dataset.mcatPick!==undefined){S.mCat=t.dataset.mcatPick;renderMarket();return}
   if(t.dataset.go){
-    if(t.dataset.cat!==undefined){S.dirCat=t.dataset.cat||"All";S.dirQ=t.dataset.q||"";$("#dirQ").value=S.dirQ;S.toResults=true}
+    if(t.dataset.cat!==undefined){S.dirCat=t.dataset.cat||"All";trackCat(S.dirCat);S.dirQ=t.dataset.q||"";$("#dirQ").value=S.dirQ;S.toResults=true}
     if(t.dataset.mcat){S.mCat=t.dataset.mcat}
     go(t.dataset.go);return
   }
   if(t.dataset.mcat){S.mCat=t.dataset.mcat;renderMarket();$("#mChips").scrollIntoView({behavior:"smooth",block:"center"})}
 });
-$("#heroSearch").addEventListener("submit",e=>{e.preventDefault();S.dirQ=$("#heroQ").value;S.dirCat=$("#heroCat").value;$("#dirQ").value=S.dirQ;S.toResults=true;go("directory")});
+$("#heroSearch").addEventListener("submit",e=>{e.preventDefault();S.dirQ=$("#heroQ").value;S.dirCat=$("#heroCat").value;trackCat(S.dirCat);$("#dirQ").value=S.dirQ;S.toResults=true;go("directory")});
 $("#dirQ").addEventListener("input",e=>{S.dirQ=e.target.value;renderDirectory()});
 $("#dirSort").addEventListener("change",renderDirectory);
 $("#mQ").addEventListener("input",e=>{S.mQ=e.target.value;renderMarket()});
@@ -1317,12 +1321,27 @@ window.addEventListener("hashchange",route);
 let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200)}
 
 $("#bizCat").innerHTML=DIR_CATS.map(c=>`<option>${esc(c.n)}</option>`).join("")+`<option>Other</option>`;
-handleForm($("#bizForm"),$("#bizNotice"),d=>({subject:"New BlackBook listing: "+d.business,body:`Business: ${d.business}\nContact: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nCategory: ${d.category}\nInterested in: ${d.interest}\n\nAbout:\n${d.about}`}));
-handleForm($("#contactForm"),$("#contactNotice"),d=>({subject:d.subject||"Message from The BlackBook website",body:`From: ${d.name} (${d.email})\n\n${d.message}`}));
+handleForm($("#bizForm"),$("#bizNotice"),d=>({subject:"New BlackBook listing: "+d.business,body:`Business: ${d.business}\nContact: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nCategory: ${d.category}\nInterested in: ${d.interest}\n\nAbout:\n${d.about}`}),
+  d=>track("signup",{type:"List Your Business",name:d.name,email:d.email,phone:d.phone,business:d.business,category:d.category,interest:d.interest,details:d.about}));
+handleForm($("#contactForm"),$("#contactNotice"),d=>({subject:d.subject||"Message from The BlackBook website",body:`From: ${d.name} (${d.email})\n\n${d.message}`}),
+  d=>track("signup",{type:"Contact form",name:d.name,email:d.email,details:(d.subject?d.subject+": ":"")+d.message}));
 
 $("#yr").textContent=new Date().getFullYear();
 const slugOf=n=>n.normalize("NFKD").replace(/[^\x00-\x7f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 try{const qs=new URLSearchParams(location.search);const pr=qs.get("products");if(pr){let added=0;S.cart={};pr.split(",").forEach(x=>{const [id,n]=x.split(":");const p=PRODUCTS.find(p=>slugOf(p.n)===id||p.id===id);if(!p||p.p==null||p.stock===0)return;let q=Math.max(1,parseInt(n,10)||1);S.cart[p.id]=q;added++});save();history.replaceState(null,"",location.pathname+location.search+"#checkout")}}catch(e){}
+/* ---------- back office tracking (Google Sheet: BlackBook Back Office) ---------- */
+const BACKOFFICE_URL="";
+const VID=(()=>{try{let v=localStorage.getItem("bb_vid");if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("bb_vid",v)}return v}catch(e){return "anon"}})();
+const DEVICE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?"Mobile":"Desktop";
+const REF=(()=>{try{const r=document.referrer?new URL(document.referrer).hostname:"";return r===location.hostname?"":r}catch(e){return ""}})();
+function track(kind,data){if(!BACKOFFICE_URL||/^(localhost|127\.|$)/.test(location.hostname))return;try{fetch(BACKOFFICE_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify(Object.assign({kind,visitor:VID,device:DEVICE,referrer:REF},data))}).catch(()=>{})}catch(e){}}
+function trackCat(c){if(c&&c!=="All")track("view",{type:"Category",page:"Directory",category:c})}
+const loggedOrders=new Set();
+function trackOrder(lines,sub,how){const key=lines.join("|");if(loggedOrders.has(key))return;loggedOrders.add(key);
+  track("signup",{type:"Black Market order",details:lines.join("; ")+" (sent by "+how+")",total:sub});
+  const rc=lines.find(x=>/Rewards Card/i.test(x));if(rc)track("signup",{type:"Rewards Card request",details:rc+" (sent by "+how+")"})}
+const PAGE_NAMES={home:"Home",directory:"Directory","black-market":"The Black Market","things-to-do":"Things to Do",rewards:"Rewards","list-your-business":"List Your Business",contact:"Contact",about:"About",checkout:"Checkout"};
+
 renderHome();renderTTD();renderCart();route();
 })();
 </script>
