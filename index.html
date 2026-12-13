@@ -1098,7 +1098,7 @@ function renderHome(){
     const map=[["Professional Services",""],["Things to Do in Black Vegas",""],["For Rent or Sale by Owner",""],["Community Outreach",""]][i];
     return `<button data-go="directory" data-cat="${esc(map[0]||"All")}" data-q="${esc(map[1])}">${t}</button>`}).join("");
   $("#homeCats").innerHTML=HOME_CATS.map(n=>catTile(DIR_CATS.find(c=>c.n===n))).join("");
-  $("#homeListings").innerHTML=[...LISTINGS.filter(l=>l.featured&&l.top),...LISTINGS.filter(l=>l.featured&&!l.top&&l.cat==="Blackbook Media").reverse(),...LISTINGS.filter(l=>l.featured&&!l.top&&l.cat!=="Blackbook Media")].map(listingCard).join("");
+  $("#homeListings").innerHTML=[...LISTINGS.filter(l=>l.featured&&l.top),...LISTINGS.filter(l=>l.featured&&!l.top&&l.cat!=="Blackbook Media"),...LISTINGS.filter(l=>l.featured&&!l.top&&l.cat==="Blackbook Media").reverse()].map(listingCard).join("");
   $("#homeProducts").innerHTML=storeCard()+PRODUCTS.filter(p=>p.home).map(productCard).join("");
 }
 
