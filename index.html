@@ -747,7 +747,7 @@ const DIR_CATS=[
  {n:"Non-Profit Organizations",c:13,i:"heart",g:"Community Outreach"},
  {n:"Churches",c:23,i:"church",g:"Community Outreach"},
  {n:"Community Events",c:16,i:"cal",g:"Community Outreach"},
- {n:"The Black Agenda - Creating Political Power!",c:10,i:"flag",g:"Community Outreach"},
+ {n:"The Black Agenda - Creating Political Power!",c:11,i:"flag",g:"Community Outreach"},
  {n:"Blackbook Media",c:22,i:"mic",g:"Community Outreach"},
  {n:"Supporter Sponsor",c:1,i:"heart",g:"Community Outreach"}
 ];
@@ -946,7 +946,8 @@ const LISTINGS=[
  {n:"NAACP Las Vegas Branch #1111",cat:"Non-Profit Organizations",also:["The Black Agenda - Creating Political Power!"],d:"Local branch of the nation's oldest civil rights organization, fighting racial injustice and advancing social, political and economic empowerment through community outreach, education, advocacy, voter engagement and leadership development.",tags:"naacp civil rights advocacy social justice voting equality branch 1111 membership volunteer",address:"3065 N Rancho Dr, Ste 154, Las Vegas, NV 89130",site:"https://www.naacplv.org",featured:false},
  {n:"The Wealthy Place Ministries",cat:"Churches",also:["Non-Profit Organizations"],d:"Historic Westside church led by Bishop Bill H. McDonnell, formerly Ebenezer COGIC. Emphasizes love, grace and fellowship in Christ, with a strong focus on community care, plus The Wealthy Place Institute educational division.",tags:"church worship black church pentecostal cogic ebenezer westside bishop mcdonnell community outreach nonprofit",address:"902 W Owens Ave, Las Vegas, NV 89106",tel:"702-857-5523",featured:false},
  {n:"Faith Organizing Alliance",cat:"Non-Profit Organizations",d:"Las Vegas nonprofit faith-based community organizing alliance on the Historic Westside. Executive Director: Cheryl Peters. Email faith@faithorganizingalliance.org.",tags:"faith organizing alliance nonprofit non-profit community organizing churches congregations westside cheryl peters advocacy outreach",address:"914 W Owens Ave, Las Vegas, NV 89106",tel:"702-331-2851",site:"https://www.faithorganizingalliance.org",featured:false},
-{n:"Rise Up Church",cat:"Churches",d:"Church in Henderson, NV.",tags:"church worship black church henderson rise up riseup",address:"Henderson, NV",featured:false}
+{n:"Rise Up Church",cat:"Churches",d:"Church in Henderson, NV.",tags:"church worship black church henderson rise up riseup",address:"Henderson, NV",featured:false},
+ {n:"Independent Black Voters (IBV)",cat:"The Black Agenda - Creating Political Power!",d:"Voter outreach for independent Black voters. Join IBV with a short form, or sign in if you already have a member login.",tags:"ibv independent black voters vote voter outreach political join member login",links:[{t:"Join IBV",u:"https://tally.so/r/laRg2W"},{t:"IBV member login",u:"ibv/members.html"}],featured:false}
 ].map((l,i)=>({...l,id:"l"+i,g:GRADS[i%GRADS.length],featured:l.featured!==false}));
 
 /* ---------- products (sample inventory) ---------- */
@@ -1189,6 +1190,7 @@ function listingModal(id,contact){
   <p style="color:var(--muted)">${esc(l.d)}</p>
   ${l.shop?`<button class="btn btn-gold" data-mclose data-go="black-market" style="margin:2px 0 6px">Shop The Black Market</button>`:""}
   ${l.watch?`<a class="btn btn-gold" href="${l.watch}" target="_blank" rel="noopener" style="margin:2px 0 6px">▶ ${esc(l.watchLabel||"Watch now")}</a>`:""}
+  ${l.links?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 6px">${l.links.map((k,i)=>`<a class="btn ${i?"btn-dark":"btn-gold"}" href="${k.u}" target="_blank" rel="noopener">${esc(k.t)}</a>`).join("")}</div>`:""}
   ${l.practiceAreas?`<h3 style="font-size:17px;margin:16px 0 10px">${esc(l.areasTitle||"Practice Areas")}</h3><div style="display:grid;gap:10px;margin-bottom:6px">${l.practiceAreas.map(p=>`<div style="background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px"><b style="display:block;font-size:15px;margin-bottom:3px">${esc(p.t)}</b><span style="font-size:14px;color:var(--muted);line-height:1.5">${esc(p.d)}</span></div>`).join("")}</div>`:""}
   ${l.packages?`<h3 style="font-size:17px;margin:16px 0 10px">${esc(l.packagesTitle||"Packages")}</h3><div style="display:grid;gap:10px;margin-bottom:6px">${l.packages.map(p=>`<div style="background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="font-size:15px">${esc(p.t)}</b><span style="font-weight:700;color:var(--gold-2);font-size:14px">${esc(p.price)}</span></div><span style="font-size:14px;color:var(--muted);line-height:1.5">${esc(p.d)}</span></div>`).join("")}</div>`:""}
   ${l.services?`<h3 style="font-size:17px;margin:16px 0 8px">Services</h3><div class="chips" style="margin:0 0 6px">${l.services.map(s=>`<span class="chip" style="cursor:default">${esc(s)}</span>`).join("")}</div>`:""}
