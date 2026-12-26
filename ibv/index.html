@@ -70,7 +70,7 @@ th button{border:0;background:none;padding:0;min-height:44px;text-align:left;jus
 <div class="pick" id="pick"></div><table id="xt"><thead></thead><tbody></tbody></table>
 <p class="sm" id="xnote"></p></div></section>
 <section class="band" id="method"><div class="in"><h2>Where the numbers come from</h2><div class="three">
-<div><h3>County voter file</h3><p>Totals come from the Clark County Election Department active voter file dated December 21, 2026: 1,562,968 active registered voters.</p></div>
+<div><h3>County voter file</h3><p>Totals come from the Clark County Election Department active voter file dated December 21, 2026: 1,562,968 active registered voters. That file has no race field, so the Race breakdown uses the Census Bureau's 2025 American Community Survey, <a href="https://data.census.gov/table/ACSST1Y2025.S2901?g=050XX00US32003">table S2901</a>.</p></div>
 <div><h3>The IBV outreach list</h3><p>Independent Black Voters keeps a list of 213 people tagged African American in TrueCount. "No record" means the file shows no ballot for that election. It never shows how anyone voted.</p></div>
 <div><h3>Names stay private</h3><p>These public pages hold totals only, and groups under 10 are not counted out. Names, phones and addresses are kept behind an approved member login.</p></div></div></div></section>
 <style>#act{background:var(--red);background:#b01c28;color:#fff}#act .three>div{border-color:#fff}#act h2{font-size:clamp(26px,3vw,34px)}#act .btn{background:#fff;color:#17130f;border-color:#fff}</style>
@@ -89,14 +89,16 @@ $('finds').innerHTML=F.map(([h,p,b])=>`<div><h3>${h}</h3><p>${p}</p>${b.map(([l,
 const X={Turnout:[["November 2026",162,748455],["2026 primary",100,null],["November 2024",174,null]],
 Party:[["Democrat",160,462598],["Non-Partisan",36,644673],["Republican",-1,362402],["Independent American",-1,59813],["Other or blank",-1,33482]],
 City:[["Las Vegas",120,1055401],["North Las Vegas",77,183739],["Henderson",16,260871],["Elsewhere",0,62957]],
-Age:[["Under 30",17,309729],["30 to 44",43,415323],["45 to 64",94,474416],["65 and over",59,363497]]};
-const XN={Turnout:"A dash means the county total for that election is not in the source.",Party:"Groups under 10 people on the list are not counted out.",City:"Elsewhere covers every other Clark County address.",Age:"Age is worked out from birth year. Three county voters have no birth year on file."};
+Age:[["Under 30",17,309729],["30 to 44",43,415323],["45 to 64",94,474416],["65 and over",59,363497]],
+Race:[["African American/<wbr>Black",213,211849],["White, not Hispanic",0,717438],["Hispanic or Latino",0,424117],["Asian",0,206855],["Native American",0,20281],["Some other race",0,178828],["Two or more races",0,247729]]};
+const RT=1683108;
+const XN={Turnout:"A dash means the county total for that election is not in the source.",Party:"Groups under 10 people on the list are not counted out.",City:"Elsewhere covers every other Clark County address.",Age:"Age is worked out from birth year. Three county voters have no birth year on file.",Race:"The county voter file does not record race. The county columns are U.S. Census Bureau estimates of Clark County citizens age 18 and over in 2025, registered or not. Hispanic people can be of any race, so the groups overlap and add up to more than 100%. Everyone on our list is tagged African American in TrueCount."};
 let xk='Turnout',xs=1,xd=-1;const num=n=>n==null?'–':n<0?'Under 10':n.toLocaleString('en-US'),pc=(n,t)=>n==null||n<0?'–':Math.round(n/t*100)+'%';
 function drawX(){
 $('pick').innerHTML=Object.keys(X).map(k=>`<button data-k="${k}" aria-pressed="${k===xk}">${k}</button>`).join('');
-$('xt').tHead.innerHTML='<tr>'+[xk==='Turnout'?'Election':xk,'On our list','Share','County','Share'].map((h,i)=>`<th aria-sort="${[0,1,1,2,2][i]===xs&&(i%2||!i)?xd>0?'ascending':'descending':'none'}"><button data-s="${[0,1,1,2,2][i]}">${h}</button></th>`).join('')+'</tr>';
+$('xt').tHead.innerHTML='<tr>'+[xk==='Turnout'?'Election':xk,'On our list','Share',xk==='Race'?'Adult citizens':'County','Share'].map((h,i)=>`<th aria-sort="${[0,1,1,2,2][i]===xs&&(i%2||!i)?xd>0?'ascending':'descending':'none'}"><button data-s="${[0,1,1,2,2][i]}">${h}</button></th>`).join('')+'</tr>';
 const r=X[xk].slice().sort((a,b)=>xs?((a[xs]??-9)-(b[xs]??-9))*xd:a[0].localeCompare(b[0])*xd);
-$('xt').tBodies[0].innerHTML=r.map(a=>`<tr><td>${a[0]}</td><td>${num(a[1])}</td><td>${pc(a[1],LT)}</td><td>${num(a[2])}</td><td>${pc(a[2],CT)}</td></tr>`).join('');$('xnote').textContent=XN[xk]}
+$('xt').tBodies[0].innerHTML=r.map(a=>`<tr><td>${a[0]}</td><td>${num(a[1])}</td><td>${pc(a[1],LT)}</td><td>${num(a[2])}</td><td>${pc(a[2],xk==='Race'?RT:CT)}</td></tr>`).join('');$('xnote').textContent=XN[xk]}
 $('pick').onclick=e=>{const k=e.target.dataset.k;if(k){xk=k;drawX()}};
 $('xt').tHead.onclick=e=>{const s=e.target.dataset.s;if(s==null)return;if(+s===xs)xd=-xd;else{xs=+s;xd=xs?-1:1}drawX()};drawX();
 
