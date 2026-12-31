@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BlackBook</string>
+    <string name="host" translatable="false">blackbook702.github.io</string>
+    <string name="launch_url" translatable="false">https://blackbook702.github.io/blackbook-website/?source=app</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blackbook702.github.io\"}}]</string>
+</resources>

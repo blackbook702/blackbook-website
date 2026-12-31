@@ -1,0 +1,20 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "directory.theblackbook.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "directory.theblackbook.app"   // permanent once uploaded to Google Play
+        minSdk 23
+        targetSdk 36
+        versionCode 1        // raise by 1 for every upload
+        versionName "1.0.0"
+    }
+    buildTypes { release { minifyEnabled false } }   // signed outside GitHub; no keys in this repo
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2" }

@@ -1,0 +1,25 @@
+# Builds the UNSIGNED BlackBook Android app. Signing happens elsewhere; never add keys to this public repo.
+name: Android app
+on:
+  push:
+    branches: [android-app]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - run: gradle -p android :app:lintVitalRelease :app:bundleRelease --stacktrace
+      - name: Save the unsigned bundle to the android-build branch
+        run: |
+          mkdir /tmp/out && cp android/app/build/outputs/bundle/release/app-release.aab /tmp/out/blackbook-unsigned.aab
+          cd /tmp/out && git init -q -b android-build && git add . 
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Unsigned build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" android-build
